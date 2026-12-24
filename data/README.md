@@ -11,7 +11,7 @@
 
 The CSV was supplied by the project author and already tracked at the repository root before the corrected workflow. This change adds no new raw dataset copies. Repository availability does not establish permission to reuse or redistribute the dataset. No license is assigned to it here.
 
-The default script reads the existing root CSV. If using your own lawfully obtained copy, run `python code.py --data /path/to/ai_worker_burnout_attrition_2026.csv`. A fresh Kaggle download cannot currently be promised because the listing is unavailable.
+The default script reads the existing root CSV. If using your own lawfully obtained copy, run `python burnout.py --data /path/to/ai_worker_burnout_attrition_2026.csv`. A fresh Kaggle download cannot currently be promised because the listing is unavailable.
 
 ## Feature Policy
 

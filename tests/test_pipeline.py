@@ -1,7 +1,8 @@
 """Regression checks for leakage, data retention, and inference edge cases."""
 
-import importlib.util
+import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 import warnings
@@ -9,9 +10,10 @@ import warnings
 import numpy as np
 import pandas as pd
 
-spec = importlib.util.spec_from_file_location("burnout", Path(__file__).resolve().parents[1] / "code.py")
-burnout = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(burnout)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import burnout
 
 
 class PipelineTests(unittest.TestCase):
@@ -53,6 +55,48 @@ class PipelineTests(unittest.TestCase):
             frame.to_csv(path, index=False)
             with self.assertRaisesRegex(ValueError, "employee IDs"):
                 burnout.load_data(path)
+
+    def test_forward_selection_keeps_signal_and_drops_noise(self):
+        rng = np.random.default_rng(0)
+        X = pd.DataFrame(rng.normal(size=(200, 4)), columns=["noise_a", "strong", "noise_b", "weak"])
+        y = pd.Series(10 * X["strong"] + 4 * X["weak"] + rng.normal(size=200))
+        self.assertEqual(burnout.forward_select(X, y), ["strong", "weak"])
+
+    def test_forward_selection_never_sees_validation_records(self):
+        rng = np.random.default_rng(0)
+        X = pd.DataFrame(rng.normal(size=(100, 2)), columns=[burnout.SATISFACTION, burnout.PRODUCTIVITY])
+        X["hours"] = rng.normal(size=100)
+        y = pd.Series(5 * X["hours"] + rng.normal(size=100))
+        seen = []
+        original = burnout.forward_select
+
+        def spy(X_fit, y_fit):
+            seen.append(set(X_fit.index))
+            return original(X_fit, y_fit)
+
+        burnout.forward_select = spy
+        try:
+            burnout.compare_feature_sets(X.iloc[:80], y.iloc[:80], X.iloc[80:], y.iloc[80:])
+        finally:
+            burnout.forward_select = original
+        self.assertEqual([len(s) for s in seen], [64] * 5 + [80])
+        self.assertTrue(all(s.isdisjoint(range(80, 100)) for s in seen))
+
+
+class DemoTests(unittest.TestCase):
+    def test_demo_runs_and_matches_the_study(self):
+        from streamlit.testing.v1 import AppTest
+
+        app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60).run()
+        self.assertFalse(app.exception)
+        before = float(app.metric[0].value)
+        app.slider[0].set_value(1.5).run()
+        self.assertFalse(app.exception)
+        self.assertGreater(float(app.metric[0].value), before)
+
+        study = json.loads((ROOT / "reports" / "experiment.json").read_text(encoding="utf-8"))["feature_study"]
+        import app as demo
+        self.assertEqual(set(demo.FEATURES), set(study["forward_selected_features"]))
 
 
 if __name__ == "__main__":
