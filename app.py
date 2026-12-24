@@ -38,8 +38,8 @@ def load_typical_error() -> float:
 st.set_page_config(page_title="Burnout score explorer")
 st.title("Burnout score explorer")
 st.write("Move the sliders to see how a linear model trained on one public dataset responds.")
-st.warning("This is a portfolio demo, not a health assessment. The dataset's origin and its burnout "
-           "scale are unverified, so the score says nothing about a real person.")
+st.warning("This is not a real health assessment, but rather a prediction based on available data on "
+           "the internet, so the score says nothing about a real person.")
 
 model, X_train, y_train = load_model()
 typical_error = load_typical_error()
