@@ -4,6 +4,8 @@
 
 In this dataset, three of 18 inputs carry almost all of the signal: how much of the job AI replaces, job satisfaction, and daily hours of AI assistance. A linear model using only those three explains about 61% of the variation in burnout scores in cross-validation, slightly more than the model using all 18.
 
+**[Try the live demo](https://ai-worker-burnout-prediction-svon6nok6d9ykcuj8uekqf.streamlit.app/)**
+
 ![Linear Regression by feature set](reports/figures/feature_sets.png)
 
 > The dataset's origin is unverified and it may be synthetic. These results describe this dataset. They are not evidence that AI causes burnout.
