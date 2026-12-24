@@ -82,5 +82,4 @@ For the notebook, run `pip install -r requirements-notebook.txt`, then `jupyter 
 
 ## Author
 
-Dylan Wilson  
-Informatics undergraduate, Universitas Multimedia Nusantara
+Cara Notte
